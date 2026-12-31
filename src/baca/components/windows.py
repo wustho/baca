@@ -35,11 +35,7 @@ class SearchInputPrompt(Input):
             KeyMap(["escape"], self.action_close),
         ]
 
-        if event.key not in set(k for keymap in keymaps for k in keymap.keys):
-            await super().on_key(event)
-            event.stop()
-            event.prevent_default()
-        else:
+        if event.key in {k for keymap in keymaps for k in keymap.keys}:
             await dispatch_key(keymaps, event)
 
     def action_submit(self) -> None:

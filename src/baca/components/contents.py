@@ -1,11 +1,13 @@
 import io
 import re
-from marshal import dumps
 from urllib.parse import urljoin
 
 from climage import climage
 from PIL import Image as PILImage
+from rich.cells import cell_len
 from rich.markdown import Markdown
+from rich.segment import Segment
+from rich.style import Style
 from rich.text import Text
 from textual import events
 from textual.app import ComposeResult
@@ -60,6 +62,7 @@ class Body(SegmentWidget):
 
     def render_line(self, y) -> Strip:
         strip = super().render_line(y)
+        segments = []
         for s in strip._segments:
             if s.style is not None and s.style.link is not None:
                 link = (
@@ -67,8 +70,11 @@ class Body(SegmentWidget):
                     if is_url(s.style.link) or self.nav_point is None
                     else urljoin(self.nav_point, s.style.link)
                 )
-                s.style._meta = dumps({"@click": f"link({link!r})"})
-        return strip
+                style = s.style + Style.from_meta({"@click": f"link({link!r})"})
+                segments.append(Segment(s.text, style, s.control))
+            else:
+                segments.append(s)
+        return Strip(segments, strip.cell_length)
 
 
 class Image(SegmentWidget):
@@ -143,8 +149,8 @@ class SearchMatch(Widget):
             Region(
                 x=self.coordinate.x,
                 y=self.coordinate.y,
-                width=self.virtual_size.width,
-                height=self.virtual_size.height,
+                width=max(1, cell_len(self.match_str)),
+                height=1,
             )
         )
 

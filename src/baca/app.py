@@ -139,6 +139,7 @@ class Baca(App):
                 # KeyMap(["D"], lambda: self.log()),
             ],
             event,
+            stop_unhandled=False,
         )
 
     def compose(self) -> ComposeResult:
