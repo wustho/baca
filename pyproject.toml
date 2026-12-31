@@ -15,6 +15,7 @@ dependencies = [
     "fuzzywuzzy",
     "climage",
     "pillow",
+    "filetype",
 ]
 
 [project.scripts]
