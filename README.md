@@ -167,12 +167,9 @@ Screenshot = f12
 
 ## Known Limitations
 
-- When searching for specific phrases in `baca`,
-  keep in mind that it may not be able to find them if they span across two lines,
-  much like in the search behavior of editor vi(m).
-
-  For example, `baca` won't be able to find the phrase `"for it"` because it is split into two lines
-  in this example.
+- Baca searches one displayed line at a time. A phrase split across lines won't match,
+  even if you use a regular expression. For example, searching for `for it` misses
+  the words on either side of this line break.
 
   ```
   ...
@@ -181,13 +178,8 @@ Screenshot = f12
   ...
   ```
 
-
-  Additionally, `baca` may struggle to locate certain phrases due to adjustments made for text justification.
-  See the example above, `"see_it"` may become `"see__it"` due to adjusted spacing between words.
-  In this case, it may be more effective to use a regex search for `"see +it"` or simply search for the word `"see"` alone.
-
-  Overall, `baca`'s search feature is most effective for locating individual words
-  rather than phrases that may be split across multiple lines or impacted by text justification.
+  Justification can add extra spaces within a line. Search for `see +it` to match
+  one or more spaces between the words, or search for a single word if the phrase wraps.
 
 - Compared to [epy](https://github.com/wustho/epy), currently `baca` has some missing features.
   But these are planned to be implemented to `baca` in the near future:
