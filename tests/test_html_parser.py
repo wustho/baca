@@ -1,5 +1,5 @@
 from baca.models import SegmentType
-from baca.utils.html_parser import split_html_to_segments
+from baca.utils.html_parser import parse_html_to_segmented_md, split_html_to_segments
 
 HTML_TEST = """
 <html><head><title>The Dormouse's story</title></head>
@@ -15,6 +15,23 @@ and they lived at the bottom of a well.</p>
 
 <p class="story">...</p>
 """
+
+
+def test_preformatted_line_breaks():
+    html = "<body><p>Two\nlines</p><pre><code>x &lt; y\n    <span>next</span>\n\nend &amp; done\n</code></pre></body>"
+    segments = list(parse_html_to_segmented_md(html, "chapter.xhtml"))
+    assert len(segments) == 1
+    assert segments[0].content == "Two lines\n\n```\nx < y\n    next\n\nend & done\n```"
+
+
+def test_navigation_and_images_after_preformatted_text():
+    html = '<body><pre>first\r\n  second</pre><img src="plot.png"/><p id="results">Results</p><pre>α\nβ</pre></body>'
+    segments = list(parse_html_to_segmented_md(html, "OPS/chapter.xhtml", ids_to_find=["results"]))
+    assert segments[0].content == "```\nfirst\n  second\n```"
+    assert segments[1].type == SegmentType.IMAGE
+    assert segments[1].content == "OPS/plot.png"
+    assert segments[-1].nav_point == "OPS/chapter.xhtml#results"
+    assert segments[-1].content == "Results\n\n```\nα\nβ\n```"
 
 
 def test_html_splitters():
