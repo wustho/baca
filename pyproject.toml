@@ -23,12 +23,12 @@ baca = "baca.__main__:main"
 
 [dependency-groups]
 dev = [
-    "black",
-    "isort",
     "ipython",
     "textual-dev",
     "pytest",
     "ipdb",
+    "ty",
+    "ruff",
 ]
 
 [build-system]
@@ -38,14 +38,13 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/baca"]
 
-[tool.pyright]
+[tool.ty.src]
 exclude = ["src/baca/tools"]
 
-[tool.black]
+[tool.ruff]
 line-length = 120
-target-version = ['py314']
-exclude = "src/baca/tools/"
+target-version = "py314"
+exclude = ["src/baca/tools"]
 
-[tool.isort]
-profile = "black"
-skip = "src/baca/tools/"
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

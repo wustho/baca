@@ -41,6 +41,13 @@ uv sync
 # run tests
 uv run pytest
 
+# type check
+uv run ty check src
+
+# lint and format
+uv run ruff check src tests
+uv run ruff format src tests
+
 # run baca from source
 uv run baca path/to/ebook.epub
 ```

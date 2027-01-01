@@ -1,11 +1,14 @@
-.PHONY: tests format console debug publish typecheck lock
+.PHONY: tests format lint console debug publish typecheck lock
 
 tests:
 	uv run pytest tests
 
 format:
-	uv run isort src
-	uv run black src
+	uv run ruff check --fix src tests
+	uv run ruff format src tests
+
+lint:
+	uv run ruff check src tests
 
 console:
 	@uv run textual console
@@ -18,7 +21,7 @@ publish:
 	uv publish
 
 typecheck:
-	uvx pyright src
+	uv run ty check src
 
 lock:
 	uv lock --upgrade
