@@ -53,3 +53,61 @@ def test_html_splitters():
         == '<img alt="Girl in a jacket" height="600" src="img_girl.jpg" width="500"/> <p class="story">...</p> </body>'
     )
     assert segment.nav_point is None
+
+
+def test_svg_cover_uses_xlink_href():
+    html = """
+    <body>
+      <svg xmlns:xlink="http://www.w3.org/1999/xlink">
+        <image xlink:href="../Images/Front%20Cover.jpg"/>
+      </svg>
+    </body>
+    """
+    segments = split_html_to_segments(html, "OPS/Text/cover.xhtml", ids_to_find=[])
+    images = [s.content for s in segments if s.type == SegmentType.IMAGE]
+    assert images == ["OPS/Images/Front%20Cover.jpg"]
+
+
+def test_svg_cover_is_emitted_once_at_a_navigation_point():
+    html = """
+    <body>
+      <svg><image id="cover" href="front.png" xlink:href="old.png"/></svg>
+      <img src="next.jpg"/>
+    </body>
+    """
+    segments = split_html_to_segments(html, "OPS/title.xhtml", ids_to_find=["cover"])
+    images = [(s.content, s.nav_point) for s in segments if s.type == SegmentType.IMAGE]
+    assert images == [("OPS/front.png", "OPS/title.xhtml#cover"), ("OPS/next.jpg", None)]
+
+
+def test_prefixed_svg_images_keep_repeated_references():
+    html = """
+    <body>
+      <svg:svg xmlns:svg="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        <svg:image xlink:href="page.png"/>
+        <svg:image xlink:href="page.png"/>
+      </svg:svg>
+    </body>
+    """
+    segments = split_html_to_segments(html, "chapter.xhtml")
+    images = [s.content for s in segments if s.type == SegmentType.IMAGE]
+    assert images == ["page.png", "page.png"]
+
+
+def test_svg_cover_ignores_references_without_a_local_file():
+    html = """
+    <body>
+      <svg>
+        <image xlink:href="#symbol"/>
+        <svg:image href="https://example.org/cover.png"/>
+        <image href="#inline" xlink:href="fallback.jpg"/>
+        <image xlink:href="data:image/png;base64,AAAA"/>
+        <image xlink:href="https://example.org/cover.jpg"/>
+        <image xlink:href="//example.org/cover.jpg"/>
+        <image xlink:href="http://[broken"/>
+        <image xlink:href="book.png#view"/>
+      </svg>
+    </body>
+    """
+    segments = split_html_to_segments(html, "OPS/cover.xhtml")
+    assert [s.content for s in segments if s.type == SegmentType.IMAGE] == ["OPS/book.png"]
