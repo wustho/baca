@@ -1,4 +1,3 @@
-import asyncio
 import dataclasses
 from datetime import datetime
 from pathlib import Path
@@ -73,7 +72,7 @@ class Baca(App):
             # restore reading progress
             # make sure to call this after refresh so the screen.max_scroll_y != 0
             self.reading_progress = self.ebook_state.reading_progress * self.screen.max_scroll_y
-            self.screen.scroll_to(None, self.reading_progress, duration=0, animate=False)  # type: ignore
+            self.screen.scroll_to(None, self.reading_progress, duration=0, animate=False)
 
             self.get_widget_by_id("startup-loader", LoadingIndicator).remove()
 
@@ -139,6 +138,7 @@ class Baca(App):
                 # KeyMap(["D"], lambda: self.log()),
             ],
             event,
+            stop_unhandled=False,
         )
 
     def compose(self) -> ComposeResult:
@@ -284,10 +284,10 @@ class Baca(App):
             return super().run(*args, **kwargs)
         finally:
             meta = self.ebook.get_meta()
-            self.ebook_state.last_read = datetime.now()  # type: ignore
-            self.ebook_state.title = meta.title  # type: ignore
-            self.ebook_state.author = meta.creator  # type: ignore
-            self.ebook_state.reading_progress = self.reading_progress  # type: ignore
+            self.ebook_state.last_read = datetime.now()
+            self.ebook_state.title = meta.title
+            self.ebook_state.author = meta.creator
+            self.ebook_state.reading_progress = self.reading_progress
             self.ebook_state.save()
             self.ebook.cleanup()
 

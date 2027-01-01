@@ -39,7 +39,7 @@ def migrate() -> None:
                 if not DbMetadata.table_exists():
                     raise TableDoesNotExist()
                 DbMetadata.get_by_id(migration.version)
-            except (DbMetadata.DoesNotExist, TableDoesNotExist):
+            except DbMetadata.DoesNotExist, TableDoesNotExist:
                 migration.migrate()
                 DbMetadata.create(version=migration.version)
     finally:

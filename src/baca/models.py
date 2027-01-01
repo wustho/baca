@@ -14,7 +14,7 @@ from peewee import (
 
 from baca.utils.user_appdirs import retrieve_user_cache_dbfile
 
-db = SqliteDatabase(retrieve_user_cache_dbfile())
+db = SqliteDatabase(str(retrieve_user_cache_dbfile()))
 
 
 class BaseModel(Model):
@@ -26,7 +26,7 @@ class DbMetadata(BaseModel):
     version = IntegerField(primary_key=True)
     migrated_at = DateTimeField(default=datetime.now)
 
-    class Meta:
+    class Meta:  # ty: ignore[incompatible-attribute-override]
         table_name = "metadata"
 
 
@@ -37,7 +37,7 @@ class ReadingHistory(BaseModel):
     reading_progress = FloatField(null=False)
     last_read = DateTimeField(default=datetime.now, null=False)
 
-    class Meta:
+    class Meta:  # ty: ignore[incompatible-attribute-override]
         table_name = "reading_history"
 
 

@@ -1,11 +1,13 @@
 import io
 import re
-from marshal import dumps
 from urllib.parse import urljoin
 
 from climage import climage
 from PIL import Image as PILImage
+from rich.cells import cell_len
 from rich.markdown import Markdown
+from rich.segment import Segment
+from rich.style import Style
 from rich.text import Text
 from textual import events
 from textual.app import ComposeResult
@@ -55,11 +57,13 @@ class Body(SegmentWidget):
         # NOTE: Markdwon rich isn't widget, so we cannot set using css
         # hence this translation workaround
         return Markdown(
-            self.content, justify=dict(center="center", left="left", right="right", justify="full")[self.styles.text_align]  # type: ignore
+            self.content,
+            justify=dict(center="center", left="left", right="right", justify="full")[self.styles.text_align],  # type: ignore
         )
 
     def render_line(self, y) -> Strip:
         strip = super().render_line(y)
+        segments = []
         for s in strip._segments:
             if s.style is not None and s.style.link is not None:
                 link = (
@@ -67,8 +71,11 @@ class Body(SegmentWidget):
                     if is_url(s.style.link) or self.nav_point is None
                     else urljoin(self.nav_point, s.style.link)
                 )
-                s.style._meta = dumps({"@click": f"link({link!r})"})
-        return strip
+                style = s.style + Style.from_meta({"@click": f"link({link!r})"})
+                segments.append(Segment(s.text, style, s.control))
+            else:
+                segments.append(s)
+        return Strip(segments, strip.cell_length)
 
 
 class Image(SegmentWidget):
@@ -138,16 +145,16 @@ class SearchMatch(Widget):
     def render(self):
         return self.match_str
 
-    def scroll_visible(self):
-        # NOTE: need to override default .scroll_visible().
+    def scroll_into_view(self):
+        # NOTE: can't use Widget.scroll_visible() directly.
         # Somehow this widget.virtual_region_with_margin
         # will cause the screen to scroll to 0.
         self.screen.scroll_to_region(
             Region(
                 x=self.coordinate.x,
                 y=self.coordinate.y,
-                width=self.virtual_size.width,
-                height=self.virtual_size.height,
+                width=max(1, cell_len(self.match_str)),
+                height=1,
             )
         )
 
@@ -217,7 +224,7 @@ class Content(Widget):
                         match_coord = Coordinate(match.start(), linenr)
                         match_widget = SearchMatch(match_str, match_coord)
                         await self.mount(match_widget)
-                        match_widget.scroll_visible()
+                        match_widget.scroll_into_view()
                         return match_coord
             current_x = -1 if forward else self.size.width  # maybe virtual_size?
 

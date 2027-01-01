@@ -17,11 +17,9 @@ def load_config() -> Config:
 
     def get_value(section: str, key: str, is_bool: bool = False) -> str | bool:
         section_conf = user_conf[section] if section in user_conf else default_conf[section]
-        return (
-            section_conf.get(key, default_conf[section][key])
-            if not is_bool
-            else section_conf.getboolean(key, fallback=default_conf[section].getboolean(key))
-        )
+        if is_bool:
+            return bool(section_conf.getboolean(key, fallback=default_conf[section].getboolean(key)))
+        return section_conf.get(key, default_conf[section][key]) or ""
 
     return Config(
         preferred_image_viewer=str(get_value("General", "PreferredImageViewer")),

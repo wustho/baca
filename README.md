@@ -20,13 +20,37 @@ But with a sleek and contemporary appearance that's sure to captivate you!
 
 ## Requirements
 
-- `python>=3.10`
+- `python>=3.14`
 
 ## Installation
 
 - Via pip: `pip install baca`
+- Via uv: `uv tool install baca`
 - Via git: `pip install git+https://github.com/wustho/baca`
+- Via uv from git: `uv tool install git+https://github.com/wustho/baca`
 - Via AUR: `yay -S baca-ereader-git`
+
+## Development
+
+This project uses [uv](https://docs.astral.sh/uv/).
+
+```sh
+# install dependencies into .venv
+uv sync
+
+# run tests
+uv run pytest
+
+# type check
+uv run ty check src
+
+# lint and format
+uv run ruff check src tests
+uv run ruff format src tests
+
+# run baca from source
+uv run baca path/to/ebook.epub
+```
 
 ## Usage
 

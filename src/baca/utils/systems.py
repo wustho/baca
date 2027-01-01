@@ -24,7 +24,7 @@ async def launch_file(path: Path | str, preferred: str = LAUNCHERS[0]) -> None:
         launcher = "open"
     else:
         try:
-            launcher = next(l for l in [preferred, *LAUNCHERS] if shutil.which(l) is not None)
+            launcher = next(candidate for candidate in [preferred, *LAUNCHERS] if shutil.which(candidate) is not None)
         except StopIteration:
             raise LaunchingFileError("System launcher not found.")
 

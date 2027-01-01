@@ -1,21 +1,27 @@
-.PHONY: tests
+.PHONY: tests format lint console debug publish typecheck lock
 
 tests:
-	python -m pytest tests
+	uv run pytest tests
 
 format:
-	isort src
-	black src
+	uv run ruff check --fix src tests
+	uv run ruff format src tests
+
+lint:
+	uv run ruff check src tests
 
 console:
-	@textual console
+	@uv run textual console
 
 debug:
-	@textual run --dev tools/debug.py:Baca
+	@uv run textual run --dev tools/debug.py:Baca
 
 publish:
-	# poetry build
-	poetry publish --build
+	uv build
+	uv publish
 
 typecheck:
-	pyright src
+	uv run ty check src
+
+lock:
+	uv lock --upgrade

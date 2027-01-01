@@ -1,7 +1,8 @@
 import os
-import tempfile
 import shutil
-from baca.tools.KindleUnpack.mobi_cover import get_image_type, get_image_size
+import tempfile
+
+from baca.tools.KindleUnpack.mobi_cover import get_image_size, get_image_type
 
 
 def test_mobi_file_cover_extraction():
@@ -13,6 +14,7 @@ def test_mobi_file_cover_extraction():
     # Skip test if the mobi file doesn't exist
     if not os.path.exists(mobi_file):
         import pytest
+
         pytest.skip(f"Test mobi file not found: {mobi_file}")
 
     # Extract the mobi file to a temporary directory
@@ -29,7 +31,7 @@ def test_mobi_file_cover_extraction():
         image_files = []
         for root, dirs, files in os.walk(temp_dir):
             for file in files:
-                if file.lower().endswith(('.jpg', '.jpeg', '.png', '.gif')):
+                if file.lower().endswith((".jpg", ".jpeg", ".png", ".gif")):
                     image_files.append(os.path.join(root, file))
 
         # Verify that we found at least one image
@@ -39,7 +41,7 @@ def test_mobi_file_cover_extraction():
         for img_path in image_files:
             img_type = get_image_type(img_path)
             assert img_type is not None, f"Could not determine type for {img_path}"
-            assert img_type in ['jpg', 'jpeg', 'png', 'gif'], f"Unexpected image type: {img_type}"
+            assert img_type in ["jpg", "jpeg", "png", "gif"], f"Unexpected image type: {img_type}"
 
             # Test get_image_size on each image
             size = get_image_size(img_path)

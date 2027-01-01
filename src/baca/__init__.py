@@ -1,5 +1,5 @@
 __appname__ = "baca"
-__version__ = "0.1.17"
+__version__ = "0.2.0"
 __license__ = "GPL-3.0"
 __author__ = "Benawi Adha"
 __email__ = "benawiadha@gmail.com"

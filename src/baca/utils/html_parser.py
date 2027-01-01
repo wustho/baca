@@ -33,20 +33,20 @@ def split_html_to_segments(
     else:
         section_elems = []
     img_elems = body.find_all(["img", "image"])
-    all_elems = sorted(section_elems + img_elems, key=lambda x: [x.sourceline, x.sourcepos])  # type: ignore
+    all_elems = sorted(section_elems + img_elems, key=lambda x: [x.sourceline, x.sourcepos])
 
     start = 0
     nav_point = section_name
     for elem in all_elems:
-        yield Segment(type=SegmentType.BODY, content=body_html[start : elem.sourcepos], nav_point=nav_point)  # type: ignore
+        yield Segment(type=SegmentType.BODY, content=body_html[start : elem.sourcepos], nav_point=nav_point)
 
         start = elem.sourcepos
         fragment = elem.get("id")
         nav_point = f"{section_name}#{fragment}" if find_nav_points and fragment is not None else None
 
-        if elem.name in {"img", "image"}:  # type: ignore
-            img_src = elem.get("src") or elem.get("href")  # type: ignore
-            if img_src is not None:
+        if elem.name in {"img", "image"}:
+            img_src = elem.get("src") or elem.get("href")
+            if isinstance(img_src, str):
                 # NOTE: urljoin should be able to handle relative path. ie urljoin("a", "b") == "b"
                 yield Segment(type=SegmentType.IMAGE, content=urljoin(section_name, img_src), nav_point=nav_point)
 
