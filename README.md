@@ -103,7 +103,15 @@ Yeah, I know you want to use keyboard for this, me too, but bear with this for n
 
 ![pretty_yes_no_cap](https://user-images.githubusercontent.com/43810055/228417623-ac78fb84-0ee0-4930-a843-752ef693822d.png)
 
-Configuration file available at `~/.config/baca/config.ini` for linux users. Here is the default:
+Baca creates `config.ini` the first time you open a book. Edit the file for your platform, then restart Baca.
+
+- **macOS** — `~/Library/Application Support/baca/config.ini`
+- **Linux** — `~/.config/baca/config.ini`, or `$XDG_CONFIG_HOME/baca/config.ini` if `XDG_CONFIG_HOME` is set
+- **Windows** — `%LOCALAPPDATA%\baca\baca\config.ini`
+
+For example, set `ShowImageAsANSI = no` under `[General]` to use [image placeholders](#opening-an-image).
+
+Baca uses these defaults.
 
 ```ini
 [General]
@@ -123,11 +131,9 @@ Pretty = no
 
 PageScrollDuration = 0.2
 
-# either show image as ansii image
-# or text 'IMAGE' as a placehoder
-# (showing ansii image will affect
-# performance & resource usage)
-ShowImageAsANSII = yes
+# Show an ANSI image or a clickable 'IMAGE' placeholder.
+# Rendering images can increase resource usage.
+ShowImageAsANSI = yes
 
 [Color Dark]
 Background = #1e1e1e
