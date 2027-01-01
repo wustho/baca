@@ -16,10 +16,10 @@ class Ebook:
     def get_path(self) -> Path:
         raise NotImplementedError()
 
-    def get_raw_text(self, content: str | ET.Element) -> str:
+    def get_raw_text(self, content_path: str | ET.Element) -> str:
         raise NotImplementedError()
 
-    def get_img_bytestr(self, image_id: str) -> tuple[str, bytes]:
+    def get_img_bytestr(self, impath: str) -> tuple[str, bytes]:
         raise NotImplementedError()
 
     def cleanup(self) -> None:

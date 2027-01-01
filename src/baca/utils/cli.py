@@ -20,7 +20,7 @@ from baca.utils.queries import (
 
 def format_file_size(pathstr: str) -> str:
     byte_size = Path(pathstr).stat().st_size
-    return f"{round(byte_size / 1024, 2)} kb" if byte_size <= 1024**2 else f"{round(byte_size / (1024 ** 2), 2)} mb"
+    return f"{round(byte_size / 1024, 2)} kb" if byte_size <= 1024**2 else f"{round(byte_size / (1024**2), 2)} mb"
 
 
 def print_reading_history() -> None:
@@ -37,11 +37,11 @@ def print_reading_history() -> None:
         table.add_row(
             str(n + 1),
             f"{rh.last_read:%I:%M %p %b %d, %Y}",
-            f"{round(rh.reading_progress*100, 2)}%",  # type: ignore
-            rh.title,  # type: ignore
-            rh.author,  # type: ignore
-            rh.filepath,  # type: ignore
-            format_file_size(rh.filepath),  # type: ignore
+            f"{round(rh.reading_progress * 100, 2)}%",
+            rh.title,
+            rh.author,
+            rh.filepath,
+            format_file_size(rh.filepath),
         )
 
     Console().print(table)

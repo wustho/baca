@@ -57,7 +57,8 @@ class Body(SegmentWidget):
         # NOTE: Markdwon rich isn't widget, so we cannot set using css
         # hence this translation workaround
         return Markdown(
-            self.content, justify=dict(center="center", left="left", right="right", justify="full")[self.styles.text_align]  # type: ignore
+            self.content,
+            justify=dict(center="center", left="left", right="right", justify="full")[self.styles.text_align],  # type: ignore
         )
 
     def render_line(self, y) -> Strip:
@@ -144,8 +145,8 @@ class SearchMatch(Widget):
     def render(self):
         return self.match_str
 
-    def scroll_visible(self):
-        # NOTE: need to override default .scroll_visible().
+    def scroll_into_view(self):
+        # NOTE: can't use Widget.scroll_visible() directly.
         # Somehow this widget.virtual_region_with_margin
         # will cause the screen to scroll to 0.
         self.screen.scroll_to_region(
@@ -223,7 +224,7 @@ class Content(Widget):
                         match_coord = Coordinate(match.start(), linenr)
                         match_widget = SearchMatch(match_str, match_coord)
                         await self.mount(match_widget)
-                        match_widget.scroll_visible()
+                        match_widget.scroll_into_view()
                         return match_coord
             current_x = -1 if forward else self.size.width  # maybe virtual_size?
 

@@ -38,7 +38,7 @@ class SearchInputPrompt(Input):
         if event.key in {k for keymap in keymaps for k in keymap.keys}:
             await dispatch_key(keymaps, event)
 
-    def action_submit(self) -> None:
+    async def action_submit(self) -> None:
         self.post_message(SearchSubmitted(value=self.value, forward=self.forward))
         self.action_close()
 
@@ -50,7 +50,7 @@ class Window(Widget):
     can_focus = True
 
     def __init__(self, config: Config, id: str | None = None):
-        super().__init__(**(dict() if id is None else dict(id=id)))
+        super().__init__(id=id)
         self.config = config
         keymaps = self.config.keymaps
         self.keymaps = [

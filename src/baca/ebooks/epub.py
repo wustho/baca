@@ -31,7 +31,7 @@ class Epub(Ebook):
 
     @staticmethod
     def _parse_content_opf(
-        content_opf: ET.ElementTree, root_dirpath: str, *, path_resolver: Callable = urljoin
+        content_opf: ET.ElementTree[ET.Element[str]], root_dirpath: str, *, path_resolver: Callable = urljoin
     ) -> tuple[str, ...]:
         # cont = ET.parse(self.file.open(self.root_filepath)).getroot()
         manifests: list[tuple[str, str]] = []
@@ -112,7 +112,7 @@ class Epub(Ebook):
         return f"{dirname}/" if dirname != "" else ""
 
     @property
-    def _content_opf(self) -> ET.ElementTree:
+    def _content_opf(self) -> ET.ElementTree[ET.Element[str]]:
         return ET.parse(self._file.open(self._root_filepath))
 
     @property
@@ -131,7 +131,7 @@ class Epub(Ebook):
 
     @property
     def _toc_ncx(self) -> ET.Element:
-        toc_ncx_path = urljoin(self._root_dirpath, self._relactive_toc_ncx_path)  # type: ignore
+        toc_ncx_path = urljoin(self._root_dirpath, self._relactive_toc_ncx_path)
         return ET.parse(self._file.open(toc_ncx_path)).getroot()
 
     @property
@@ -186,6 +186,7 @@ class Epub(Ebook):
     def iter_parsed_contents(self) -> Iterator[Segment]:
         toc_entries = self.get_toc()
         for content in self._get_contents():
+            assert isinstance(content, str)
             ids_for_this_content = [
                 urlparse(t.value).fragment
                 for t in toc_entries

@@ -1,5 +1,5 @@
-from baca.utils.html_parser import split_html_to_segments
 from baca.models import SegmentType
+from baca.utils.html_parser import split_html_to_segments
 
 HTML_TEST = """
 <html><head><title>The Dormouse's story</title></head>
