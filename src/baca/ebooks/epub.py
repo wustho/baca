@@ -5,7 +5,7 @@ import zipfile
 import zlib
 from pathlib import Path
 from typing import Callable, Iterator
-from urllib.parse import unquote, urljoin, urlparse
+from urllib.parse import unquote, urljoin
 
 from baca.ebooks.base import Ebook
 from baca.models import BookMetadata, Segment, TocEntry
@@ -33,34 +33,24 @@ class Epub(Ebook):
     def _parse_content_opf(
         content_opf: ET.ElementTree[ET.Element[str]], root_dirpath: str, *, path_resolver: Callable = urljoin
     ) -> tuple[str, ...]:
-        # cont = ET.parse(self.file.open(self.root_filepath)).getroot()
-        manifests: list[tuple[str, str]] = []
-        for manifest_elem in content_opf.findall("OPF:manifest/*", Epub.NAMESPACE):
-            # EPUB3
-            # if manifest_elem.get("id") != "ncx" and manifest_elem.get("properties") != "nav":
-            if (
-                manifest_elem.get("media-type") != "application/x-dtbncx+xml"
-                and manifest_elem.get("properties") != "nav"
-            ):
-                manifest_id = manifest_elem.get("id")
-                manifest_href = manifest_elem.get("href")
-                manifests.append((manifest_id, manifest_href))  # type: ignore
+        href_by_id: dict[str, str] = {}
+        for item in content_opf.findall("OPF:manifest/*", Epub.NAMESPACE):
+            if item.get("media-type") == "application/x-dtbncx+xml" or item.get("properties") == "nav":
+                continue
+            item_id, href = item.get("id"), item.get("href")
+            if item_id is not None and href is not None:
+                href_by_id[item_id] = href
 
-        spines: list[str] = []
         contents: list[str] = []
-        for spine_elem in content_opf.findall("OPF:spine/*", Epub.NAMESPACE):
-            idref = spine_elem.get("idref")
-            spines.append(idref)  # type: ignore
-        for spine in spines:
-            for manifest in manifests:
-                if spine == manifest[0]:
-                    # book_contents.append(root_dirpath + unquote(manifest[1]))
-                    contents.append(unquote(manifest[1]))
-                    manifests.remove(manifest)
-                    # TODO: test is break necessary
-                    break
-
-        return tuple(path_resolver(root_dirpath, content) for content in contents)
+        for itemref in content_opf.findall("OPF:spine/*", Epub.NAMESPACE):
+            idref = itemref.get("idref")
+            if idref is None:
+                continue
+            # Consume each manifest entry once, as in the original reading order.
+            href = href_by_id.pop(idref, None)
+            if href is not None:
+                contents.append(path_resolver(root_dirpath, unquote(href)))
+        return tuple(contents)
 
     @staticmethod
     def _parse_toc(
@@ -184,14 +174,13 @@ class Epub(Ebook):
         return os.path.basename(unquoted_impath), self._file.read(unquoted_impath)
 
     def iter_parsed_contents(self) -> Iterator[Segment]:
-        toc_entries = self.get_toc()
+        ids_by_content: dict[str, list[str]] = {}
+        for entry in self.get_toc():
+            path, _, fragment = entry.value.partition("#")
+            if fragment:
+                ids_by_content.setdefault(path.partition("?")[0], []).append(fragment)
+
         for content in self._get_contents():
             assert isinstance(content, str)
-            ids_for_this_content = [
-                urlparse(t.value).fragment
-                for t in toc_entries
-                if t.value.startswith(content) and urlparse(t.value).fragment != ""
-            ]
             raw = self.get_raw_text(content)
-            for segment in parse_html_to_segmented_md(raw, str(content), ids_to_find=ids_for_this_content):
-                yield segment
+            yield from parse_html_to_segmented_md(raw, content, ids_to_find=ids_by_content.get(content, []))
