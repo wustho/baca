@@ -103,7 +103,15 @@ Yeah, I know you want to use keyboard for this, me too, but bear with this for n
 
 ![pretty_yes_no_cap](https://user-images.githubusercontent.com/43810055/228417623-ac78fb84-0ee0-4930-a843-752ef693822d.png)
 
-Configuration file available at `~/.config/baca/config.ini` for linux users. Here is the default:
+Baca creates `config.ini` the first time you open a book. Edit the file for your platform, then restart Baca.
+
+- **macOS** — `~/Library/Application Support/baca/config.ini`
+- **Linux** — `~/.config/baca/config.ini`, or `$XDG_CONFIG_HOME/baca/config.ini` if `XDG_CONFIG_HOME` is set
+- **Windows** — `%LOCALAPPDATA%\baca\baca\config.ini`
+
+For example, set `ShowImageAsANSI = no` under `[General]` to use [image placeholders](#opening-an-image).
+
+Baca uses these defaults.
 
 ```ini
 [General]
@@ -123,11 +131,9 @@ Pretty = no
 
 PageScrollDuration = 0.2
 
-# either show image as ansii image
-# or text 'IMAGE' as a placehoder
-# (showing ansii image will affect
-# performance & resource usage)
-ShowImageAsANSII = yes
+# Show an ANSI image or a clickable 'IMAGE' placeholder.
+# Rendering images can increase resource usage.
+ShowImageAsANSI = yes
 
 [Color Dark]
 Background = #1e1e1e
@@ -161,12 +167,9 @@ Screenshot = f12
 
 ## Known Limitations
 
-- When searching for specific phrases in `baca`,
-  keep in mind that it may not be able to find them if they span across two lines,
-  much like in the search behavior of editor vi(m).
-
-  For example, `baca` won't be able to find the phrase `"for it"` because it is split into two lines
-  in this example.
+- Baca searches one displayed line at a time. A phrase split across lines won't match,
+  even if you use a regular expression. For example, searching for `for it` misses
+  the words on either side of this line break.
 
   ```
   ...
@@ -175,13 +178,8 @@ Screenshot = f12
   ...
   ```
 
-
-  Additionally, `baca` may struggle to locate certain phrases due to adjustments made for text justification.
-  See the example above, `"see_it"` may become `"see__it"` due to adjusted spacing between words.
-  In this case, it may be more effective to use a regex search for `"see +it"` or simply search for the word `"see"` alone.
-
-  Overall, `baca`'s search feature is most effective for locating individual words
-  rather than phrases that may be split across multiple lines or impacted by text justification.
+  Justification can add extra spaces within a line. Search for `see +it` to match
+  one or more spaces between the words, or search for a single word if the phrase wraps.
 
 - Compared to [epy](https://github.com/wustho/epy), currently `baca` has some missing features.
   But these are planned to be implemented to `baca` in the near future:
