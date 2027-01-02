@@ -1,10 +1,20 @@
 from typing import Iterator
 from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4.dammit import EntitySubstitution
+from bs4.formatter import HTMLFormatter
 from markdownify import MarkdownConverter as _MarkdownConverter
 
 from baca.models import Segment, SegmentType
+
+
+def _format_text(text: str) -> str:
+    escaped = EntitySubstitution.substitute_xml(text)
+    if isinstance(text, NavigableString) and ("\n" in text or "\r" in text) and text.find_parent("pre") is not None:
+        # Keep the serialized body on one line for sourcepos, then let markdownify decode the line breaks.
+        return escaped.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "&#10;")
+    return escaped
 
 
 class MarkdownConverter(_MarkdownConverter):
@@ -24,7 +34,9 @@ def split_html_to_segments(
     """
     soup = BeautifulSoup(html_src, "html.parser", store_line_numbers=True)
     body = soup.find("body")
-    body_html = str(body).replace("\n", " ")
+    formatter = HTMLFormatter(entity_substitution=_format_text)
+    body_html = body.decode(formatter=formatter) if isinstance(body, Tag) else str(body)
+    body_html = body_html.replace("\n", " ")
     body = BeautifulSoup(body_html, "html.parser")
 
     find_nav_points = ids_to_find is None or len(ids_to_find) > 0
